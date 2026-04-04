@@ -1,0 +1,12 @@
+[submodule "vendor/deer-flow"]
+	path = vendor/deer-flow
+	url = https://github.com/bytedance/deer-flow
+[submodule "vendor/eliza"]
+	path = vendor/eliza
+	url = https://github.com/elizaOS/eliza
+[submodule "vendor/openclaw"]
+	path = vendor/openclaw
+	url = https://github.com/openclaw/openclaw
+[submodule "vendor/openclaw-adapter"]
+	path = vendor/openclaw-adapter
+	url = https://github.com/elizaOS/openclaw-adapter

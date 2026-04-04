@@ -1,0 +1,29 @@
+model:
+  default: "${HERMES_MODEL_OVERSEER}"
+  provider: "${HERMES_PROVIDER_OVERSEER}"
+  base_url: "https://openrouter.ai/api/v1"
+
+delegation:
+  model: "${HERMES_MODEL_WORKER}"
+  provider: "${HERMES_PROVIDER_WORKER}"
+  max_iterations: 50
+  default_toolsets: ["terminal", "file", "web"]
+
+terminal:
+  backend: "local"
+  cwd: "/workspace"
+  timeout: 180
+  lifetime_seconds: 300
+
+mcp_servers:
+  deerflow:
+    command: "python3"
+    args: ["/opt/tools/deerflow_mcp.py"]
+    env:
+      DEERFLOW_URL: "http://deer-flow-nginx:2026"
+  eliza:
+    url: "http://eliza:3000/mcp"
+
+stt:
+  enabled: true
+  model: "whisper-1"

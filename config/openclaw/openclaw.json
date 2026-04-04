@@ -1,0 +1,28 @@
+{
+  "gateway": {
+    "mode": "local",
+    "bind": "lan",
+    "auth": {
+      "mode": "token",
+      "token": "${OPENCLAW_GATEWAY_TOKEN}"
+    }
+  },
+  "plugins": {
+    "load": {
+      "paths": ["/opt/openclaw-adapter"]
+    },
+    "entries": {
+      "eliza-adapter": {
+        "enabled": true,
+        "config": {
+          "plugins": ["@elizaos/plugin-evm"],
+          "settings": {
+            "EVM_PRIVATE_KEY": "${EVM_PRIVATE_KEY}",
+            "EVM_PROVIDER_URL": "${EVM_PROVIDER_URL}"
+          },
+          "agentName": "WalletBot"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  email {$CADDY_EMAIL}
+}
+
+{$CADDY_DOMAIN} {
+  encode gzip
+
+  reverse_proxy /hermes/* hermes-overseer:18789
+  reverse_proxy /openclaw/* openclaw-gateway:18789
+  reverse_proxy /deerflow/* deer-flow-nginx:2026
+  reverse_proxy /eliza/* eliza:3000
+}

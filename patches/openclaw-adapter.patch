@@ -1,0 +1,25 @@
+diff --git a/package.json b/package.json
+index 692ae89..a682860 100644
+--- a/package.json
++++ b/package.json
+@@ -44,6 +44,7 @@
+     "@sinclair/typebox": "0.34.48"
+   },
+   "devDependencies": {
++    "@types/node": "^22.13.1",
+     "typescript": "^5.7.0",
+     "vitest": "4.0.18"
+   },
+diff --git a/tsconfig.json b/tsconfig.json
+index dea8ea7..9cf740f 100644
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -13,7 +13,7 @@
+     "sourceMap": true,
+     "outDir": "dist",
+     "rootDir": ".",
+-    "lib": ["ES2023"]
++    "lib": ["ES2023", "DOM"]
+   },
+   "include": ["index.ts", "src/**/*.ts"],
+   "exclude": ["node_modules", "dist", "src/**/*.test.ts", "src/__tests__/**"]

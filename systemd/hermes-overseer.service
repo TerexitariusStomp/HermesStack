@@ -1,0 +1,15 @@
+[Unit]
+Description=Hermes Overseer Gateway
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/home/terexitarius/hermes-stack
+ExecStart=/usr/bin/docker compose up -d hermes-overseer
+ExecStop=/usr/bin/docker compose stop hermes-overseer
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

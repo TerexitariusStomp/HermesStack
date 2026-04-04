@@ -1,0 +1,13 @@
+model:
+  default: "${HERMES_MODEL_WORKER}"
+  provider: "${HERMES_PROVIDER_WORKER}"
+  base_url: "https://openrouter.ai/api/v1"
+
+terminal:
+  backend: "local"
+  cwd: "/workspace"
+  timeout: 180
+  lifetime_seconds: 300
+
+stt:
+  enabled: false

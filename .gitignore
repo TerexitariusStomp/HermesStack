@@ -1,0 +1,6 @@
+.env
+backups/
+data/
+node_modules/
+vendor/**/node_modules/
+vendor/**/dist/
