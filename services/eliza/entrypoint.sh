@@ -9,21 +9,15 @@ mkdir -p "${PROJECT_ROOT}"
 
 if [ ! -f "${PROJECT_DIR}/package.json" ]; then
   echo "[eliza] No project found at ${PROJECT_DIR}. Creating a default TypeScript project..."
-  info_json="$(elizaos info --json || true)"
-  if [ -n "${info_json}" ]; then
-    example_name=$(node -e 'let data="";process.stdin.on("data",d=>data+=d);process.stdin.on("end",()=>{try{const j=JSON.parse(data);const ex=(j.examples||[]).find(e=>(e.languages||[]).some(l=>l.language==="typescript"))||j.examples?.[0];console.log(ex?.name||"chat");}catch{console.log("chat");}});' <<< "${info_json}")
-  else
-    example_name="chat"
-  fi
-  echo "[eliza] Using example: ${example_name}"
-  elizaos create "${PROJECT_DIR}" --language typescript --example "${example_name}" --yes
+  cd "${PROJECT_ROOT}"
+  elizaos create "${PROJECT_NAME}" --yes
 fi
 
 cd "${PROJECT_DIR}"
 
 if [ ! -d node_modules ]; then
   echo "[eliza] Installing dependencies..."
-  npm install
+  bun install
 fi
 
 if [ -n "${DATABASE_URL:-}" ]; then

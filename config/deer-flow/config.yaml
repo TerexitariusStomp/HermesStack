@@ -34,6 +34,17 @@ token_usage:
 # Configure available LLM models for the agent to use
 
 models:
+  - name: openrouter-default
+    display_name: OpenRouter Default
+    use: langchain_openai:ChatOpenAI
+    model: $HERMES_MODEL_OVERSEER
+    api_key: $OPENROUTER_API_KEY
+    base_url: https://openrouter.ai/api/v1
+    request_timeout: 600.0
+    max_retries: 2
+    max_tokens: 4096
+    temperature: 0.7
+    supports_vision: true
   # Example: Volcengine (Doubao) model
   # - name: doubao-seed-1.8
   #   display_name: Doubao-Seed-1.8

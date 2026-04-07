@@ -1,21 +1,66 @@
+x-hermes-env: &hermes-env
+  HERMES_HOME: /root/.hermes
+  HERMES_MODEL_OVERSEER: ${HERMES_MODEL_OVERSEER}
+  HERMES_PROVIDER_OVERSEER: ${HERMES_PROVIDER_OVERSEER}
+  HERMES_MODEL_WORKER: ${HERMES_MODEL_WORKER}
+  HERMES_PROVIDER_WORKER: ${HERMES_PROVIDER_WORKER}
+  OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+  OPENAI_API_KEY: ${OPENAI_API_KEY}
+  OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_GATEWAY_TOKEN}
+  TZ: ${TZ:-UTC}
+
+x-hermes-build: &hermes-build
+  context: .
+  dockerfile: services/hermes-agent/Dockerfile
+
+x-hermes-overseer-volumes: &hermes-overseer-volumes
+  - ./data/hermes:/root/.hermes
+  - ./config/hermes/overseer/config.yaml:/root/.hermes/config.yaml:ro
+  - ./config/hermes/overseer/SOUL.md:/root/.hermes/SOUL.md:ro
+  - ./services/deerflow-mcp/deerflow_mcp.py:/opt/tools/deerflow_mcp.py:ro
+  - ./services/eliza-mcp/eliza_mcp.py:/opt/tools/eliza_mcp.py:ro
+
+x-hermes-overseer-volumes-with-workspace: &hermes-overseer-volumes-with-workspace
+  - ./data/hermes:/root/.hermes
+  - ./config/hermes/overseer/config.yaml:/root/.hermes/config.yaml:ro
+  - ./config/hermes/overseer/SOUL.md:/root/.hermes/SOUL.md:ro
+  - ./services/deerflow-mcp/deerflow_mcp.py:/opt/tools/deerflow_mcp.py:ro
+  - ./services/eliza-mcp/eliza_mcp.py:/opt/tools/eliza_mcp.py:ro
+  - ./data/workspace:/workspace
+
+x-hermes-worker-volumes: &hermes-worker-volumes
+  - ./data/hermes:/root/.hermes
+  - ./config/hermes/worker/config.yaml:/root/.hermes/profiles/worker/config.yaml:ro
+  - ./config/hermes/worker/SOUL.md:/root/.hermes/profiles/worker/SOUL.md:ro
+  - ./services/deerflow-mcp/deerflow_mcp.py:/opt/tools/deerflow_mcp.py:ro
+  - ./services/eliza-mcp/eliza_mcp.py:/opt/tools/eliza_mcp.py:ro
+  - ./data/workspace:/workspace
+
+x-deerflow-build: &deerflow-build
+  context: ./vendor/deer-flow
+  dockerfile: backend/Dockerfile
+
+x-deerflow-env: &deerflow-env
+  CI: "true"
+  DEER_FLOW_HOME: /app/backend/.deer-flow
+  DEER_FLOW_HOST_BASE_DIR: /app/backend/.deer-flow
+  DEER_FLOW_HOST_SKILLS_PATH: /app/skills
+  DEER_FLOW_SANDBOX_HOST: host.docker.internal
+
+x-deerflow-env-file: &deerflow-env-file
+  - ./vendor/deer-flow/.env
+
+x-deerflow-extra-hosts: &deerflow-extra-hosts
+  - "host.docker.internal:host-gateway"
+
 services:
   hermes-overseer:
-    build:
-      context: /home/terexitarius/.hermes/hermes-agent
+    build: *hermes-build
     image: hermes-agent:local
-    environment:
-      HERMES_HOME: /opt/data
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-      TZ: ${TZ:-UTC}
-    volumes:
-      - ./data/hermes:/opt/data
-      - ./config/hermes/overseer/config.yaml:/opt/data/config.yaml:ro
-      - ./config/hermes/overseer/SOUL.md:/opt/data/SOUL.md:ro
-      - ./services/deerflow-mcp/deerflow_mcp.py:/opt/tools/deerflow_mcp.py:ro
-      - ./data/workspace:/workspace
-    command: ["gateway", "start"]
+    environment: *hermes-env
+    volumes: *hermes-overseer-volumes-with-workspace
+    command: ["gateway", "run"]
     depends_on:
       - openclaw-gateway
       - eliza
@@ -26,17 +71,8 @@ services:
   hermes-overseer-mcp:
     image: hermes-agent:local
     profiles: ["mcp"]
-    environment:
-      HERMES_HOME: /opt/data
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-      TZ: ${TZ:-UTC}
-    volumes:
-      - ./data/hermes:/opt/data
-      - ./config/hermes/overseer/config.yaml:/opt/data/config.yaml:ro
-      - ./config/hermes/overseer/SOUL.md:/opt/data/SOUL.md:ro
-      - ./services/deerflow-mcp/deerflow_mcp.py:/opt/tools/deerflow_mcp.py:ro
+    environment: *hermes-env
+    volumes: *hermes-overseer-volumes
     command: ["mcp", "serve"]
     restart: unless-stopped
     networks:
@@ -45,37 +81,19 @@ services:
   hermes-overseer-acp:
     image: hermes-agent:local
     profiles: ["acp"]
-    environment:
-      HERMES_HOME: /opt/data
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-      TZ: ${TZ:-UTC}
-    volumes:
-      - ./data/hermes:/opt/data
-      - ./config/hermes/overseer/config.yaml:/opt/data/config.yaml:ro
-      - ./config/hermes/overseer/SOUL.md:/opt/data/SOUL.md:ro
-      - ./services/deerflow-mcp/deerflow_mcp.py:/opt/tools/deerflow_mcp.py:ro
+    environment: *hermes-env
+    volumes: *hermes-overseer-volumes
     command: ["acp"]
     restart: unless-stopped
     networks:
       - hermes-stack
 
   hermes-worker:
+    build: *hermes-build
     image: hermes-agent:local
-    environment:
-      HERMES_HOME: /opt/data
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-      TZ: ${TZ:-UTC}
-    volumes:
-      - ./data/hermes:/opt/data
-      - ./config/hermes/worker/config.yaml:/opt/data/profiles/worker/config.yaml:ro
-      - ./config/hermes/worker/SOUL.md:/opt/data/profiles/worker/SOUL.md:ro
-      - ./services/deerflow-mcp/deerflow_mcp.py:/opt/tools/deerflow_mcp.py:ro
-      - ./data/workspace:/workspace
-    command: ["-p", "worker", "gateway", "start"]
+    environment: *hermes-env
+    volumes: *hermes-worker-volumes
+    command: ["-p", "worker", "gateway", "run"]
     restart: unless-stopped
     networks:
       - hermes-stack
@@ -90,6 +108,8 @@ services:
       TERM: xterm-256color
       OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_GATEWAY_TOKEN}
       OPENCLAW_TZ: ${OPENCLAW_TZ:-UTC}
+      EVM_PRIVATE_KEY: ${EVM_PRIVATE_KEY}
+      EVM_PROVIDER_URL: ${EVM_PROVIDER_URL}
     volumes:
       - ./data/openclaw:/home/node/.openclaw
       - ./config/openclaw/openclaw.json:/home/node/.openclaw/openclaw.json:ro
@@ -102,13 +122,9 @@ services:
     restart: unless-stopped
     command:
       [
-        "node",
-        "dist/index.js",
-        "gateway",
-        "--bind",
-        "lan",
-        "--port",
-        "18789"
+        "sh",
+        "-c",
+        "mkdir -p /home/node/.openclaw/openclaw-adapter-safe && tar -C /opt/openclaw-adapter --exclude=node_modules -cf - . | tar -C /home/node/.openclaw/openclaw-adapter-safe -xf - && find /home/node/.openclaw/openclaw-adapter-safe -type d ! -path '*/node_modules/*' -exec chmod 755 {} + && find /home/node/.openclaw/openclaw-adapter-safe -type f ! -path '*/node_modules/*' -exec chmod 644 {} + && if [ ! -d /home/node/.openclaw/openclaw-adapter-safe/node_modules ]; then cd /home/node/.openclaw/openclaw-adapter-safe && npm ci --omit=dev; fi && exec node dist/index.js gateway --bind lan --port 18789"
       ]
     networks:
       - hermes-stack
@@ -123,7 +139,7 @@ services:
     volumes:
       - ./data/eliza-postgres:/var/lib/postgresql/data
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:55432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -165,9 +181,7 @@ services:
   # DeerFlow frontend removed (not needed)
 
   deer-flow-gateway:
-    build:
-      context: ./vendor/deer-flow
-      dockerfile: backend/Dockerfile
+    build: *deerflow-build
     container_name: deer-flow-gateway
     command: sh -c "cd backend && PYTHONPATH=. uv run uvicorn app.gateway.app:app --host 0.0.0.0 --port 8001 --workers 2"
     ports:
@@ -180,25 +194,17 @@ services:
       - ${DEER_FLOW_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
     working_dir: /app
     environment:
-      CI: "true"
-      DEER_FLOW_HOME: /app/backend/.deer-flow
+      <<: *deerflow-env
       DEER_FLOW_CHANNELS_LANGGRAPH_URL: http://deer-flow-langgraph:2024
       DEER_FLOW_CHANNELS_GATEWAY_URL: http://deer-flow-gateway:8001
-      DEER_FLOW_HOST_BASE_DIR: /app/backend/.deer-flow
-      DEER_FLOW_HOST_SKILLS_PATH: /app/skills
-      DEER_FLOW_SANDBOX_HOST: host.docker.internal
-    env_file:
-      - ./vendor/deer-flow/.env
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    env_file: *deerflow-env-file
+    extra_hosts: *deerflow-extra-hosts
     networks:
       - hermes-stack
     restart: unless-stopped
 
   deer-flow-langgraph:
-    build:
-      context: ./vendor/deer-flow
-      dockerfile: backend/Dockerfile
+    build: *deerflow-build
     container_name: deer-flow-langgraph
     command: sh -c "cd /app/backend && uv run langgraph dev --no-browser --allow-blocking --no-reload --host 0.0.0.0 --port 2024 --n-jobs-per-worker 10"
     ports:
@@ -211,17 +217,11 @@ services:
       - ./vendor/deer-flow/backend/.langgraph_api:/app/backend/.langgraph_api
       - ${DEER_FLOW_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
     environment:
-      CI: "true"
-      DEER_FLOW_HOME: /app/backend/.deer-flow
+      <<: *deerflow-env
       DEER_FLOW_CONFIG_PATH: /app/backend/config.yaml
       DEER_FLOW_EXTENSIONS_CONFIG_PATH: /app/backend/extensions_config.json
-      DEER_FLOW_HOST_BASE_DIR: /app/backend/.deer-flow
-      DEER_FLOW_HOST_SKILLS_PATH: /app/skills
-      DEER_FLOW_SANDBOX_HOST: host.docker.internal
-    env_file:
-      - ./vendor/deer-flow/.env
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    env_file: *deerflow-env-file
+    extra_hosts: *deerflow-extra-hosts
     networks:
       - hermes-stack
     restart: unless-stopped

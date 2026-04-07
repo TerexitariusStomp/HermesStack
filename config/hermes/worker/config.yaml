@@ -9,5 +9,31 @@ terminal:
   timeout: 180
   lifetime_seconds: 300
 
+mcp_servers:
+  deerflow:
+    command: "python3"
+    args: ["/opt/tools/deerflow_mcp.py"]
+    env:
+      DEERFLOW_GATEWAY_URL: "http://deer-flow-gateway:8001"
+      DEERFLOW_LANGGRAPH_URL: "http://deer-flow-langgraph:2024"
+  eliza:
+    command: "python3"
+    args: ["/opt/tools/eliza_mcp.py"]
+    env:
+      ELIZA_BASE_URL: "http://eliza:3000"
+  openclaw:
+    command: "openclaw"
+    args:
+      [
+        "mcp",
+        "serve",
+        "--url",
+        "ws://openclaw-gateway:18789",
+        "--token",
+        "${OPENCLAW_GATEWAY_TOKEN}"
+      ]
+    env:
+      OPENCLAW_ALLOW_INSECURE_PRIVATE_WS: "1"
+
 stt:
   enabled: false

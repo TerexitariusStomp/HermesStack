@@ -9,7 +9,7 @@
   },
   "plugins": {
     "load": {
-      "paths": ["/opt/openclaw-adapter"]
+      "paths": ["/home/node/.openclaw/openclaw-adapter-safe"]
     },
     "entries": {
       "eliza-adapter": {
